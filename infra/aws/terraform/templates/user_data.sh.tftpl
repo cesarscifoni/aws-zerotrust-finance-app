@@ -17,12 +17,30 @@ dnf install -y docker tar gzip python3 awscli
 systemctl enable --now docker
 usermod -aG docker ec2-user || true
 
-# Instala Docker Compose v2 plugin compatível com a arquitetura (aarch64 / x86_64)
+# Instala Docker Compose v2 plugin com versao fixada e verificacao SHA-256 (aarch64 / x86_64)
+DOCKER_COMPOSE_VERSION="v5.8.1"
 ARCH="$(uname -m)"
+case "$${ARCH}" in
+  aarch64|arm64)
+    COMPOSE_ARCH="aarch64"
+    COMPOSE_SHA256="e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce"
+    ;;
+  x86_64|amd64)
+    COMPOSE_ARCH="x86_64"
+    COMPOSE_SHA256="cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
+    ;;
+  *)
+    echo "ERRO: arquitetura nao suportada para docker-compose: $${ARCH}" >&2
+    exit 1
+    ;;
+esac
 mkdir -p /usr/local/lib/docker/cli-plugins
-curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$${ARCH}" \
-  -o /usr/local/lib/docker/cli-plugins/docker-compose
-chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+COMPOSE_TMP="$(mktemp)"
+curl -fsSL "https://github.com/docker/compose/releases/download/$${DOCKER_COMPOSE_VERSION}/docker-compose-linux-$${COMPOSE_ARCH}" \
+  -o "$${COMPOSE_TMP}"
+echo "$${COMPOSE_SHA256}  $${COMPOSE_TMP}" | sha256sum -c - || { rm -f "$${COMPOSE_TMP}"; exit 1; }
+install -m 0755 "$${COMPOSE_TMP}" /usr/local/lib/docker/cli-plugins/docker-compose
+rm -f "$${COMPOSE_TMP}"
 
 # 2. Prepara diretórios do app e do banco SQLite (UID 1000 = appuser no container)
 mkdir -p /opt/app-financeiro/app /opt/app-financeiro/data /opt/app-financeiro/scripts
