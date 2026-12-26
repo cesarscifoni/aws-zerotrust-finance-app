@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Controle Financeiro • Localhost</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/app_icon.ico?v={{ asset_version }}" />
+  <link rel="icon" type="image/png" href="/static/img/app_icon.png?v={{ asset_version }}" />
+  <link rel="stylesheet" href="/static/css/styles.css?v={{ asset_version }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR MOBILE / TABLET -->
+    <header class="mobile-topbar">
+      <button type="button" class="icon-btn mobile-menu-btn" id="btnOpenMobileNav" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="mobileNavDrawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="mobile-brand">
+        <img src="/static/img/app_icon.png?v={{ asset_version }}" alt="" class="mobile-brand-img" width="28" height="28" />
+        <span class="mobile-brand-title" id="mobileTopTitle">Visão Geral</span>
+      </div>
+      <div class="mobile-top-actions">
+        <button type="button" class="icon-btn" id="btnMobilePrivacyToggle" aria-label="Ocultar ou mostrar valores" aria-pressed="false" title="Modo privacidade">👁</button>
+        <button type="button" class="btn-primary btn-sm" id="btnMobileNewModal">+ Novo</button>
+      </div>
+    </header>
+
+    <!-- DRAWER DE NAVEGAÇÃO MOBILE (NATIVO <dialog> + SCROLL SNAP) -->
+    <dialog class="nav-drawer" id="mobileNavDrawer" aria-label="Menu de navegação">
+      <div class="nav-drawer-scroller">
+        <nav class="nav-drawer-sheet" aria-label="Navegação principal mobile">
+          <div class="drawer-head">
+            <div class="brand">
+              <div class="brand-icon brand-icon-img-wrap">
+                <img src="/static/img/app_icon.png?v={{ asset_version }}" alt="Financeiro" class="brand-icon-img" />
+              </div>
+              <div>
+                <div class="brand-title">Financeiro</div>
+                <div class="brand-sub" id="mobileStorageSub">Planilha Excel • Local</div>
+              </div>
+            </div>
+            <button type="button" class="icon-btn" id="btnCloseMobileNav" aria-label="Fechar menu" autofocus>✕</button>
+          </div>
+
+          <div class="nav-list" id="mobileNavList">
+            <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" class="nav-item" data-view="analytics">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>Análise &amp; Faturas</span>
+            </button>
+            <button type="button" class="nav-item" data-view="transactions">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span>Extrato</span>
+            </button>
+            <button type="button" class="nav-item" data-view="intelligence">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+              <span>Fixos &amp; Memória</span>
+              <span class="nav-badge hidden" id="mobileDetectedBadge">0</span>
+            </button>
+            <button type="button" class="nav-item" data-view="import">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Planilha &amp; Dados</span>
+            </button>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="theme-switcher-box">
+              <span class="theme-switcher-label">Tema</span>
+              <div class="theme-swatch-row" role="group" aria-label="Escolher esquema de cores">
+                <button type="button" class="theme-swatch active" data-theme-pick="gold" aria-pressed="true" title="Graphite Black & Gold" aria-label="Tema Graphite Black e Gold" style="--swatch:#E5B869"></button>
+                <button type="button" class="theme-swatch" data-theme-pick="emerald" aria-pressed="false" title="Carbon Esmeralda" aria-label="Tema Carbon Esmeralda" style="--swatch:#10B981"></button>
+                <button type="button" class="theme-swatch" data-theme-pick="plum" aria-pressed="false" title="Midnight Plum & Menta" aria-label="Tema Midnight Plum e Menta" style="--swatch:#A78BFA"></button>
+                <button type="button" class="theme-swatch" data-theme-pick="slate" aria-pressed="false" title="Warm Slate Editorial" aria-label="Tema Warm Slate Editorial" style="--swatch:#60A5FA"></button>
+              </div>
+            </div>
+            <button type="button" class="btn-outline btn-sm full-width" id="btnMobileReloadExcel">↻ Atualizar Dados</button>
+            <a href="/api/export/xlsx" class="btn-outline btn-sm full-width" download>Exportar Excel (.xlsx)</a>
+            <a href="/api/export/csv" class="btn-outline btn-sm full-width" download>Exportar Backup CSV</a>
+            {% if auth_enabled %}
+            <form method="post" action="/logout" class="full-width">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button type="submit" class="btn-outline btn-sm full-width">Sair da Sessão</button>
+            </form>
+            {% endif %}
+          </div>
+        </nav>
+      </div>
+    </dialog>
+
+    <!-- SIDEBAR FIXA DESKTOP -->
+    <aside class="sidebar" aria-label="Barra lateral de navegação">
+      <div class="brand">
+        <div class="brand-icon brand-icon-img-wrap">
+          <img src="/static/img/app_icon.png?v={{ asset_version }}" alt="Financeiro" class="brand-icon-img" />
+        </div>
+        <div>
+          <div class="brand-title">Financeiro</div>
+          <div class="brand-sub" id="sidebarStorageSub">Planilha Excel • Local</div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-new-expense" id="btnOpenNewModal">
+        <span>+ Novo Lançamento</span>
+      </button>
+
+      <nav class="nav-list" id="sidebarNav" aria-label="Navegação principal">
+        <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Análise &amp; Faturas</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transactions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span>Extrato</span>
+        </button>
+        <button type="button" class="nav-item" data-view="intelligence">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          <span>Fixos &amp; Memória</span>
+          <span class="nav-badge hidden" id="navDetectedBadge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="import">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>Planilha &amp; Dados</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-outline btn-sm full-width privacy-btn" id="btnPrivacyToggle" aria-pressed="false" title="Ocultar ou mostrar valores monetários em todas as telas">
+          <span aria-hidden="true" id="btnPrivacyIcon">👁</span>
+          <span id="btnPrivacyLabel">Modo Privacidade</span>
+        </button>
+
+        <div class="theme-switcher-box">
+          <span class="theme-switcher-label">Tema</span>
+          <div class="theme-swatch-row" role="group" aria-label="Escolher esquema de cores">
+            <button type="button" class="theme-swatch active" data-theme-pick="gold" aria-pressed="true" title="Graphite Black & Gold" aria-label="Tema Graphite Black e Gold" style="--swatch:#E5B869"></button>
+            <button type="button" class="theme-swatch" data-theme-pick="emerald" aria-pressed="false" title="Carbon Esmeralda" aria-label="Tema Carbon Esmeralda" style="--swatch:#10B981"></button>
+            <button type="button" class="theme-swatch" data-theme-pick="plum" aria-pressed="false" title="Midnight Plum & Menta" aria-label="Tema Midnight Plum e Menta" style="--swatch:#A78BFA"></button>
+            <button type="button" class="theme-swatch" data-theme-pick="slate" aria-pressed="false" title="Warm Slate Editorial" aria-label="Tema Warm Slate Editorial" style="--swatch:#60A5FA"></button>
+          </div>
+        </div>
+
+        <details class="footer-tools-menu">
+          <summary class="footer-tools-summary">
+            <span>Ações &amp; Exportação</span>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="footer-tools-body">
+            <button type="button" class="btn-outline btn-sm full-width" id="btnReloadExcel">↻ Atualizar Dados</button>
+            <a href="/api/export/xlsx" class="btn-outline btn-sm full-width" download>Exportar Excel (.xlsx)</a>
+            <a href="/api/export/csv" class="btn-outline btn-sm full-width" download>Exportar Backup CSV</a>
+            {% if auth_enabled %}
+            <form method="post" action="/logout" class="full-width">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button type="submit" class="btn-outline btn-sm full-width">Sair da Sessão</button>
+            </form>
+            {% endif %}
+            {% if not cloud_mode %}
+            <button type="button" class="btn-danger-outline btn-sm full-width" id="btnShutdownApp" title="Encerra o servidor local em segundo plano">
+              ⏻ Encerrar App
+            </button>
+            {% endif %}
+          </div>
+        </details>
+
+        <div class="vault-status-pill" id="sidebarStatusPill">
+          <span class="dot-live" id="sidebarStatusDot"></span>
+          <span id="sidebarStatusText">Offline • Dados locais</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+      <!-- Banner de aviso de conexão com a Planilha Excel -->
+      <div class="storage-alert hidden" id="storageAlertBanner">
+        <div>
+          <strong id="storageAlertTitle">Planilha Excel não conectada</strong>
+          <p id="storageAlertMsg"></p>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline btn-sm" id="btnAlertRetry">Tentar novamente</button>
+          <button class="btn-primary btn-sm" id="btnAlertConfig">Configurar Planilha</button>
+        </div>
+      </div>
+      <!-- ==================== VIEW: DASHBOARD ==================== -->
+      <section class="view active" id="view-dashboard">
+        <header class="view-header">
+          <div>
+            <h1 tabindex="-1">Visão Geral</h1>
+            <p class="subtitle" id="dashHeaderSubtitle">Resumo financeiro do último mês com dados</p>
+          </div>
+          <div class="dash-header-controls">
+            <div class="segmented-control" id="dashScopeControl">
+              <button type="button" class="seg-btn active" data-scope="all" title="Todas as saídas do período: Pix, Débito, Dinheiro e Cartão de Crédito (padrão Nubank)">Saídas (Tudo)</button>
+              <button type="button" class="seg-btn" data-scope="conta" title="Apenas saídas à vista da conta (Débito, Pix e Dinheiro)">À Vista (Conta)</button>
+              <button type="button" class="seg-btn" data-scope="credito" title="Apenas compras no Cartão de Crédito">Crédito</button>
+            </div>
+            <div class="month-nav-control">
+              <button type="button" class="icon-btn" id="btnDashPrevMonth" title="Mês anterior" aria-label="Mês anterior">‹</button>
+              <select id="dashMonthSelect" class="input-field month-select" aria-label="Selecionar mês"></select>
+              <button type="button" class="icon-btn" id="btnDashNextMonth" title="Próximo mês" aria-label="Próximo mês">›</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Empty State -->
+        <div class="card empty-card hidden" id="dashEmptyCard">
+          <h2>Seu painel financeiro local está pronto</h2>
+          <p class="subtitle">Conecte sua planilha Excel (.xlsx), lance seu primeiro registro ou importe dados.</p>
+          <div class="btn-row">
+            <button class="btn-primary" id="btnEmptyImport">Configurar Planilha (.xlsx)</button>
+            <button class="btn-outline" id="btnEmptyNew">+ Novo Lançamento</button>
+            <button class="btn-outline" id="btnEmptyDemo">Carregar Dados Demo</button>
+          </div>
+        </div>
+
+        <div id="dashContent">
+          <!-- ZONA 1: HERO SALDO & FLUXO + CARD FATURA & PROPORÇÃO LADO A LADO -->
+          <div class="grid-dash-hero">
+            <!-- Hero Principal: Saldo, Comparativo Mensal, Poupança e 3 Mini-KPIs -->
+            <div class="card dash-hero-balance">
+              <div class="hero-top-meta">
+                <div class="hero-eyebrow-wrap">
+                  <span class="card-eyebrow" id="kpiSaldoLabel">SALDO DO MÊS (ENTRADAS − SAÍDAS)</span>
+                  <span class="delta-pill hidden" id="heroDeltaBadge"></span>
+                </div>
+                <button type="button" class="btn-link btn-sm" id="kpiBalanceJump">Raio-X do Saldo →</button>
+              </div>
+
+              <div class="hero-balance-row">
+                <div class="hero-balance-value tnum" id="kpiSaldoVal">R$ 0<span class="money-cents">,00</span></div>
+                <div class="hero-savings-meta" id="kpiSaldoSub">Economia: -</div>
+              </div>
+
+              <div class="hero-savings-track" id="heroSavingsTrack" aria-hidden="true">
+                <div class="hero-savings-fill" id="heroSavingsFill" style="width: 0%"></div>
+              </div>
+
+              <div class="hero-sub-grid">
+                <button type="button" class="hero-mini-kpi mini-income" id="kpiIncomeJump" title="Clique para ver todas as entradas (receitas) do período">
+                  <div class="mini-kpi-top">
+                    <span>Entradas</span>
+                    <span class="kpi-glyph-sm glyph-income" aria-hidden="true">↗</span>
+                  </div>
+                  <strong class="income-text tnum" id="kpiGanhosVal">+R$ 0,00</strong>
+                  <span class="mini-kpi-sub" id="kpiGanhosSub">0 entrada(s)</span>
+                </button>
+
+                <button type="button" class="hero-mini-kpi mini-account active-scope" id="kpiAccountJump" title="Ver todas as saídas do período (Conta + Cartão de Crédito)">
+                  <div class="mini-kpi-top">
+                    <span>Saídas Totais</span>
+                    <span class="kpi-glyph-sm glyph-account" aria-hidden="true">↘</span>
+                  </div>
+                  <strong class="tnum" id="kpiAccountVal">R$ 0,00</strong>
+                  <span class="mini-kpi-sub" id="kpiAccountSub">Conta + Cartão de Crédito</span>
+                </button>
+
+                <button type="button" class="hero-mini-kpi mini-credit" id="kpiCreditJump" title="Filtrar apenas compras no Cartão de Crédito">
+                  <div class="mini-kpi-top">
+                    <span id="kpiCreditTitle">Crédito</span>
+                    <span class="kpi-glyph-sm glyph-credit" aria-hidden="true">▤</span>
+                  </div>
+                  <strong class="credit-text tnum" id="kpiCreditVal">R$ 0,00</strong>
+                  <span class="mini-kpi-sub" id="kpiCreditSub">0 compra(s)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Lateral: Fatura do Cartão + Proporção Conta × Crédito -->
+            <div class="card dash-hero-invoice">
+              <div class="hero-top-meta">
+                <div>
+                  <div class="card-eyebrow" id="dashHeroInvoiceEyebrow">FATURA DO CARTÃO</div>
+                  <span class="badge-soft" id="dashInvoiceCycleBadge">Fecha dia 04</span>
+                </div>
+                <button type="button" class="btn-link btn-sm" id="kpiInvoiceJump">Calendário →</button>
+              </div>
+
+              <div class="hero-invoice-figure">
+                <div class="hero-invoice-val tnum" id="dashHeroInvoiceVal">R$ 0<span class="money-cents">,00</span></div>
+                <div class="kpi-sub" id="dashHeroInvoiceSub">Sem compras no cartão neste ciclo</div>
+              </div>
+
+              <div class="hero-split-box" id="dashSplitCard">
+                <div class="hero-split-pills">
+                  <button type="button" class="split-pill active" id="splitBtnConta">
+                    <span class="cat-dot split-dot-conta"></span>
+                    <span>Conta</span>
+                    <strong class="tnum" id="splitContaVal">R$ 0</strong>
+                    <span class="card-sub" id="splitContaPct">0%</span>
+                  </button>
+                  <button type="button" class="split-pill" id="splitBtnCredito">
+                    <span class="cat-dot split-dot-credito"></span>
+                    <span>Crédito</span>
+                    <strong class="tnum" id="splitCreditoVal">R$ 0</strong>
+                    <span class="card-sub" id="splitCreditoPct">0%</span>
+                    <span class="inv-month-tag hidden" id="splitCreditoDueTag"></span>
+                  </button>
+                </div>
+                <div class="split-track">
+                  <div class="split-seg-conta" id="splitBarConta" style="width: 50%"></div>
+                  <div class="split-seg-credito" id="splitBarCredito" style="width: 50%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ZONA 2: EXPLORADOR DE CATEGORIAS, METAS DE ORÇAMENTO & RAIO-X -->
+          <div class="card cat-explorer-card" id="dashExplorerCard">
+            <div class="card-head explorer-head">
+              <div>
+                <h3 id="dashExplorerHeading">Categorias &amp; Orçamento • Saídas do Mês</h3>
+                <span class="card-sub" id="dashCatSub">Clique em qualquer categoria para auditar exatamente os lançamentos que formam o valor</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-outline btn-sm" id="btnOpenBudgetsModal">🎯 Metas de Orçamento</button>
+                <div class="segmented-control" id="dashInspectorModeControl">
+                  <button type="button" class="seg-btn active" data-mode="category">Por Categoria</button>
+                  <button type="button" class="seg-btn" data-mode="balance">Raio-X do Saldo</button>
+                  <button type="button" class="seg-btn" data-mode="income">Receitas</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="budget-overview-strip hidden" id="dashBudgetSummary"></div>
+
+            <div class="cat-explorer-grid">
+              <!-- Esquerda: Donut + Ranking clicável de Categorias -->
+              <div class="cat-explorer-left">
+                <div class="donut-summary-bar">
+                  <div class="donut-wrap">
+                    <svg id="donutSvg" viewBox="0 0 180 180" width="156" height="156"></svg>
+                    <div class="donut-center">
+                      <strong id="donutCatCount">0</strong>
+                      <span>categorias</span>
+                    </div>
+                  </div>
+                  <div class="donut-summary-meta">
+                    <div class="card-eyebrow" id="donutTotalLabel">TOTAL DE GASTOS</div>
+                    <div class="donut-total-val tnum" id="donutTotalVal">R$ 0,00</div>
+                    <p class="card-sub" id="donutHintText">Selecione uma categoria abaixo para inspecionar e editar cada item.</p>
+                  </div>
+                </div>
+
+                <div class="category-bars-list interactive-cat-list" id="dashCategoryList"></div>
+              </div>
+
+              <!-- Direita: Painel de Auditoria (Itens da Categoria Selecionada ou Raio-X do Saldo) -->
+              <div class="cat-explorer-right" id="dashCategoryDetailPanel">
+                <div class="inspector-header">
+                  <div>
+                    <div class="inspector-title-row">
+                      <span class="cat-dot hidden" id="dashDetailDot"></span>
+                      <h4 id="dashDetailTitle">Selecione uma categoria</h4>
+                    </div>
+                    <span class="card-sub" id="dashDetailSub">Os lançamentos aparecerão ordenados do maior para o menor</span>
+                  </div>
+                  <div class="inspector-total tnum" id="dashDetailTotal">R$ 0,00</div>
+                </div>
+                <div class="inspector-body" id="dashDetailBody"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linha 3: Meios & Cartões + Ritmo dos últimos 7 dias -->
+          <div class="grid-two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Meios &amp; Cartões</h3>
+                  <span class="card-sub" id="dashPaymentCardSub">Onde seus gastos se concentraram</span>
+                </div>
+              </div>
+              <div class="payment-summary-list" id="dashPaymentBreakdown"></div>
+              <div class="divider"></div>
+              <div class="detail-section-label">POR CARTÃO (CRÉDITO)</div>
+              <div class="payment-summary-list" id="dashCardBreakdown"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Ritmo dos últimos 7 dias</h3>
+                  <span class="card-sub" id="weeklySelectedLabel">Selecione um dia</span>
+                </div>
+                <div class="card-highlight tnum" id="weeklySelectedValue">R$ 0,00</div>
+              </div>
+              <div class="bar-chart-7d compact-7d" id="chart7Days"></div>
+            </div>
+          </div>
+
+          <!-- Linha 4: Todos os Lançamentos do Período -->
+          <div class="card">
+            <div class="card-head explorer-head">
+              <div>
+                <h3 id="dashRecentTitle">Lançamentos do mês</h3>
+                <span class="card-sub">Clique em qualquer item para editar categoria, valor ou excluir</span>
+              </div>
+              <div class="btn-row">
+                <div class="segmented-control compact-seg" id="dashTxTypeControl">
+                  <button type="button" class="seg-btn active" data-txtype="ALL">Todos</button>
+                  <button type="button" class="seg-btn" data-txtype="EXPENSE">Gastos</button>
+                  <button type="button" class="seg-btn" data-txtype="INCOME">Receitas</button>
+                </div>
+                <select id="dashTxSortSelect" class="input-field select-compact">
+                  <option value="date_desc" selected>Por data (agrupado)</option>
+                  <option value="amount_desc">Maior valor primeiro</option>
+                </select>
+                <button class="btn-link" id="btnDashSeeAll">Ver extrato completo →</button>
+              </div>
+            </div>
+            <div class="tx-list tx-list-scroll" id="dashRecentList"></div>
+            <div class="dash-list-footer hidden" id="dashListFooter">
+              <button type="button" class="btn-outline btn-sm" id="btnDashExpandAll">Mostrar todos os lançamentos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ANÁLISE & FATURAS ==================== -->
+      <section class="view" id="view-analytics">
+        <header class="view-header">
+          <div>
+            <h1 tabindex="-1">Análise Mensal &amp; Faturas</h1>
+            <p class="subtitle">Barras empilhadas por mês, filtros combináveis e projeção de cartão de crédito</p>
+          </div>
+          <div class="segmented-control" id="analyticsHorizonControl">
+            <button class="seg-btn active" data-horizon="history">Histórico (6m)</button>
+            <button class="seg-btn" data-horizon="projection">Próximas (6m)</button>
+          </div>
+        </header>
+
+        <!-- Card de Fatura do Cartão -->
+        <div class="card invoice-hero-card">
+          <div class="invoice-top-row">
+            <div>
+              <div class="card-eyebrow">FATURA ABERTA • CARTÃO DE CRÉDITO</div>
+              <div class="invoice-main-line">
+                <span class="hero-amount-sm tnum" id="anOpenInvoice">R$ 0,00</span>
+                <span class="badge-soft" id="anOpenInvoiceCount">0 compras no ciclo</span>
+              </div>
+            </div>
+            <button class="btn-outline btn-sm" id="btnEditBillingCycle">Ajustar datas da fatura</button>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="anCycleProgress" style="width: 0%"></div>
+          </div>
+
+          <div class="invoice-dates-grid">
+            <div class="metric-pill">
+              <span class="metric-label">Fechamento da fatura</span>
+              <strong class="metric-value" id="anClosingDate">--/--</strong>
+              <span class="metric-accent" id="anDaysToClose">--</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Vencimento / Pagamento</span>
+              <strong class="metric-value" id="anDueDate">--/--</strong>
+              <span class="metric-accent" id="anDaysToDue">--</span>
+            </div>
+            <div class="metric-pill upcoming-pill-wide">
+              <span class="metric-label">Próximas faturas (parcelas comprometidas)</span>
+              <div class="upcoming-strip" id="anUpcomingStrip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros Combináveis -->
+        <div class="card filters-card">
+          <div class="filter-group">
+            <span class="filter-label">MEIO DE PAGAMENTO</span>
+            <div class="chip-row" id="anPaymentChips"></div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">TIPO DE GASTO (CATEGORIA)</span>
+            <div class="chip-row" id="anCategoryChips"></div>
+          </div>
+        </div>
+
+        <!-- Consolidado + Barras Mensais + Detalhamento -->
+        <div class="grid-analytics-main">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="anChartTitle">Gastos por mês</h3>
+                <span class="card-sub" id="anSelectedMonthFull">Toque em qualquer barra para inspecionar</span>
+              </div>
+              <div class="text-right">
+                <div class="card-highlight tnum" id="anSelectedMonthTotal">R$ 0,00</div>
+                <div class="card-sub" id="anSelectedMonthDelta"></div>
+              </div>
+            </div>
+
+            <div class="kpi-inline-strip">
+              <div class="mini-kpi">
+                <span id="anConsolidatedLabel">Consolidado (6m)</span>
+                <strong class="tnum" id="anConsolidatedVal">R$ 0,00</strong>
+              </div>
+              <div class="mini-kpi">
+                <span>Média mensal</span>
+                <strong class="accent tnum" id="anAverageVal">R$ 0,00</strong>
+              </div>
+            </div>
+
+            <div class="stacked-bar-chart" id="chartMonthlyStacked"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="anDetailHeader">Detalhamento do mês</h3>
+                <span class="card-sub">Consolidado por categoria e meio</span>
+              </div>
+            </div>
+            <div class="detail-section-label" id="anDetailCatHeading">POR TIPO DE GASTO</div>
+            <div class="category-bars-list" id="anDetailCategories"></div>
+            <div class="divider"></div>
+            <div class="detail-section-label">POR MEIO DE PAGAMENTO</div>
+            <div class="payment-summary-list" id="anDetailPayments"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: EXTRATO ==================== -->
+      <section class="view" id="view-transactions">
+        <header class="view-header">
+          <div>
+            <h1 tabindex="-1">Extrato</h1>
+            <p class="subtitle">Pesquise, filtre, edite ou exclua lançamentos e compras parceladas</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline btn-sm" id="btnExtratoImport">Importar Excel</button>
+            <button type="button" class="btn-primary btn-sm" id="btnExtratoNew">+ Novo Gasto</button>
+          </div>
+        </header>
+
+        <div class="card filters-toolbar">
+          <input type="search" id="txSearchInput" class="input-field search-input" aria-label="Buscar lançamentos" placeholder="Buscar estabelecimento, cartão..." />
+          <select id="txTypeFilter" class="input-field select-field" aria-label="Filtrar por tipo">
+            <option value="">Todos os tipos</option>
+            <option value="EXPENSE">Apenas Gastos</option>
+            <option value="INCOME">Apenas Recebimentos</option>
+          </select>
+          <select id="txCategoryFilter" class="input-field select-field" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+          <select id="txPaymentFilter" class="input-field select-field" aria-label="Filtrar por meio de pagamento">
+            <option value="">Todos os meios</option>
+          </select>
+        </div>
+
+        <div class="card hidden" id="txUpcomingCard">
+          <div class="card-head">
+            <div>
+              <h3 class="accent" id="txUpcomingHeading">Próximas Parcelas</h3>
+              <span class="card-sub" id="txUpcomingCount">0 lançamentos futuros</span>
+            </div>
+          </div>
+          <div class="tx-table-wrap tx-table-wrap-auto" id="txUpcomingTable" tabindex="0" role="region" aria-labelledby="txUpcomingHeading"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="txPastHeading">Lançamentos Realizados</h3>
+              <span class="card-sub" id="txPastCount">0 lançamentos</span>
+            </div>
+          </div>
+          <div class="tx-table-wrap" id="txPastTable" tabindex="0" role="region" aria-labelledby="txPastHeading"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: FIXOS & MEMÓRIA ==================== -->
+      <section class="view" id="view-intelligence">
+        <header class="view-header">
+          <div>
+            <h1 tabindex="-1">Gastos Fixos &amp; Memória</h1>
+            <p class="subtitle">Detecção automática de contas mensais recorrentes e aprendizado de estabelecimentos</p>
+          </div>
+        </header>
+
+        <div class="grid-two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Gastos Fixos Mensais</h3>
+                <span class="card-sub">Confirmados e detectados automaticamente</span>
+              </div>
+              <div class="text-right">
+                <div class="card-highlight tnum" id="fixedTotalMonthly">R$ 0,00</div>
+                <div class="card-sub" id="fixedTotalSub">confirmados / mês</div>
+              </div>
+            </div>
+
+            <div class="detail-section-label">CONFIRMADOS</div>
+            <div class="stack-list" id="confirmedRecurringsList"></div>
+
+            <div class="divider"></div>
+            <div class="detail-section-label accent">DETECTADOS AUTOMATICAMENTE</div>
+            <div class="stack-list" id="detectedRecurringsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Memória de Estabelecimentos</h3>
+                <span class="card-sub" id="memoryCountSub">0 regras aprendidas</span>
+              </div>
+            </div>
+            <p class="card-note">
+              Sempre que você lança ou importa gastos, o app memoriza o estabelecimento e sugere automaticamente a categoria e o meio de pagamento nos próximos cadastros.
+            </p>
+            <input type="search" id="memorySearchInput" class="input-field memory-search-input" aria-label="Filtrar estabelecimentos memorizados" placeholder="Filtrar estabelecimentos..." />
+            <div class="memory-chips-list" id="memoryRulesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PLANILHA & DADOS ==================== -->
+      <section class="view" id="view-import">
+        <header class="view-header">
+          <div>
+            <h1 tabindex="-1">Planilha &amp; Fonte de Dados</h1>
+            <p class="subtitle">Use sua planilha Excel (.xlsx) diretamente como banco de dados ou importe arquivos extras</p>
+          </div>
+        </header>
+
+        <!-- Card de Conexão Direta com a Planilha Excel -->
+        <div class="card invoice-hero-card">
+          <div class="card-head">
+            <div>
+              <h3>Conexão Direta com Planilha Excel (.xlsx)</h3>
+              <span class="card-sub">Lê e grava direto na aba configurada com backup automático antes de toda alteração</span>
+            </div>
+            <span class="badge-soft" id="storageBadgeMode">Modo Excel</span>
+          </div>
+
+          <form id="storageSettingsForm" class="modal-form">
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Onde salvar os lançamentos</span>
+                <select id="storageModeSelect" class="input-field">
+                  <option value="excel">Planilha Excel (.xlsx) — Direto na aba Lançamentos</option>
+                  <option value="sqlite">Banco Local SQLite (financeiro.db)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Nome da Aba no Excel</span>
+                <input type="text" id="storageSheetInput" class="input-field" placeholder="Lançamentos" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Caminho completo do arquivo .xlsx</span>
+              <input type="text" id="storageExcelPathInput" class="input-field mono" placeholder="C:\Users\...\Planilha Financeira - Nova.xlsx" />
+            </label>
+
+            <div class="storage-status-box" id="storageConnectionDetails"></div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Salvar e Conectar</button>
+              <button type="button" class="btn-outline" id="btnTestAndReload">↻ Recarregar Planilha</button>
+              <button type="button" class="btn-outline hidden" id="btnCreateTemplateExcel">Criar planilha vazia neste caminho</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid-two-col">
+          <div class="card">
+            <h3>Importar lançamentos de outro arquivo</h3>
+            <p class="card-note">Adiciona linhas de outro .xlsx ou .csv na fonte de dados ativa (com deduplicação automática).</p>
+            <div class="dropzone" id="excelDropzone">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <h3>Arraste um Excel (.xlsx) ou CSV aqui</h3>
+              <p class="subtitle">ou clique para escolher um arquivo do computador</p>
+              <input type="file" id="excelFileInput" accept=".xlsx,.csv,.tsv,.txt" hidden />
+              <button class="btn-primary" id="btnChooseExcel" type="button">Selecionar arquivo</button>
+            </div>
+
+            <div class="import-result hidden" id="importResultBox"></div>
+          </div>
+
+          <div class="card">
+            <h3>Colunas esperadas na aba Lançamentos</h3>
+            <p class="card-note">Cabeçalho na linha 1 (preserva outras abas, tabelas e fórmulas da sua planilha):</p>
+            <div class="columns-grid">
+              <div class="col-tag"><strong>Data Compra</strong><span>dd/mm/aaaa ou serial Excel</span></div>
+              <div class="col-tag"><strong>Descrição</strong><span>Estabelecimento / item</span></div>
+              <div class="col-tag"><strong>Categoria</strong><span id="importCatCountHint">Categorias da aba Listas ("Receita" = entrada)</span></div>
+              <div class="col-tag"><strong>Meio</strong><span>Crédito, Débito, Pix...</span></div>
+              <div class="col-tag"><strong>Valor</strong><span>R$ 1.250,50 ou 1250.5</span></div>
+              <div class="col-tag"><strong>Cartão</strong><span>Nome do banco / cartão</span></div>
+              <div class="col-tag"><strong>Parcelas / Nº Parcela</strong><span>Vincula série (1/6, 2/6...)</span></div>
+              <div class="col-tag"><strong>Mês Competência / Fatura</strong><span>Posiciona no gráfico mensal</span></div>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Dados Auxiliares &amp; Backups</h3>
+            <p class="card-note mono" id="dbPathDisplay">web/data/financeiro.db</p>
+            <div class="btn-row" id="sqliteOnlyActions">
+              <button class="btn-outline btn-sm" id="btnSeedDemo">Popular Dados Demo (SQLite)</button>
+              <button class="btn-danger-outline btn-sm" id="btnClearDatabase">Limpar Banco SQLite</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL NATIVO: NOVO / EDITAR LANÇAMENTO ==================== -->
+  <dialog class="app-dialog" id="txModalBackdrop" closedby="any" aria-labelledby="txModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h1 class="modal-title" id="txModalTitle">Novo Gasto</h1>
+        <button type="button" class="icon-btn" id="btnCloseTxModal" aria-label="Fechar janela">✕</button>
+      </div>
+      <form id="txForm" class="modal-form">
+        <input type="hidden" id="txFormId" />
+        <input type="hidden" id="txFormGroupId" />
+
+        <!-- Tipo do lançamento: Gasto (Saída) vs Recebimento (Entrada) -->
+        <div class="type-toggle-row" id="txTypeToggle">
+          <button type="button" class="type-btn active" data-kind="EXPENSE">Gasto (Saída)</button>
+          <button type="button" class="type-btn income-btn" data-kind="INCOME">+ Recebimento (Entrada)</button>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span id="txMerchantLabel">Descrição / Estabelecimento *</span>
+            <input type="text" id="txMerchant" class="input-field" placeholder="Ex: Padaria Central, Uber, Salário..." required maxlength="60" autocomplete="off" autofocus />
+          </label>
+          <label class="field">
+            <span>Valor (R$) *</span>
+            <input type="text" id="txAmount" class="input-field tnum" placeholder="Ex: 48,90" inputmode="decimal" required />
+          </label>
+        </div>
+
+        <div class="memory-hint hidden" id="txMemoryHint" role="status" aria-live="polite"></div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span id="txDateLabel">Data da Compra *</span>
+            <input type="date" id="txDate" class="input-field" required />
+          </label>
+          <label class="field">
+            <span>Cartão / Conta</span>
+            <input type="text" id="txBank" class="input-field" list="cardsDatalist" placeholder="Ex: Nubank, Itaú..." maxlength="35" />
+            <datalist id="cardsDatalist"></datalist>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field" id="txCategoryField">
+            <span>Categoria</span>
+            <select id="txCategory" class="input-field"></select>
+          </label>
+          <label class="field">
+            <span>Meio</span>
+            <select id="txPayment" class="input-field"></select>
+          </label>
+        </div>
+
+        <!-- Bloco de Parcelamento (visível no Crédito ao criar) -->
+        <div class="installment-box" id="txInstallmentBox">
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Parcelas no Crédito</span>
+              <select id="txInstallments" class="input-field">
+                <option value="1">À vista (1x)</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+                <option value="6">6x</option>
+                <option value="8">8x</option>
+                <option value="10">10x</option>
+                <option value="12">12x</option>
+                <option value="18">18x</option>
+                <option value="24">24x</option>
+              </select>
+            </label>
+            <label class="field hidden" id="txPerInstallmentWrap">
+              <span>O valor digitado é:</span>
+              <select id="txAmountIsPerInstallment" class="input-field">
+                <option value="false">Valor total da compra</option>
+                <option value="true">Valor de cada parcela</option>
+              </select>
+            </label>
+          </div>
+          <div class="installment-preview hidden" id="txInstallmentPreview"></div>
+        </div>
+
+        <label class="checkbox-row" id="txRecurringRow">
+          <input type="checkbox" id="txMarkRecurring" />
+          <span>Marcar como <strong>Gasto Fixo Mensal</strong> (monitora cobrança e reajustes)</span>
+        </label>
+
+        <div class="modal-actions">
+          <div class="modal-delete-group hidden" id="txDeleteActions">
+            <button type="button" class="btn-danger-outline btn-sm" id="btnDeleteSingleTx">Excluir</button>
+            <button type="button" class="btn-danger-outline btn-sm hidden" id="btnDeleteGroupTx">Excluir todas</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline" id="btnCancelTxModal">Cancelar</button>
+            <button type="submit" class="btn-primary" id="btnSaveTx">Salvar Gasto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL NATIVO: DATAS DA FATURA ==================== -->
+  <dialog class="app-dialog app-dialog-sm" id="billingModalBackdrop" closedby="any" aria-labelledby="billingModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h1 class="modal-title" id="billingModalTitle">Ciclo da Fatura do Cartão</h1>
+        <button type="button" class="icon-btn" id="btnCloseBillingModal" aria-label="Fechar janela">✕</button>
+      </div>
+      <form id="billingForm" class="modal-form">
+        <p class="card-note">Defina o dia em que a fatura fecha e o dia de vencimento para calcularmos sua fatura aberta e projeções.</p>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Dia de Fechamento (1–28)</span>
+            <input type="number" id="billingClosingDay" class="input-field tnum" min="1" max="28" required autofocus />
+          </label>
+          <label class="field">
+            <span>Dia de Pagamento (1–28)</span>
+            <input type="number" id="billingDueDay" class="input-field tnum" min="1" max="28" required />
+          </label>
+        </div>
+        <div class="modal-actions right-only">
+          <button type="button" class="btn-outline" id="btnCancelBillingModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar datas</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL NATIVO: METAS DE ORÇAMENTO POR CATEGORIA ==================== -->
+  <dialog class="app-dialog" id="budgetsModalBackdrop" closedby="any" aria-labelledby="budgetsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h1 class="modal-title" id="budgetsModalTitle">Metas Mensais por Categoria</h1>
+          <p class="card-sub">Defina um teto mensal (deixe vazio para remover). As barras mudam de cor em 80% e 100%.</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseBudgetsModal" aria-label="Fechar janela">✕</button>
+      </div>
+      <form id="budgetsForm" class="modal-form">
+        <div class="budgets-editor-list" id="budgetsListContainer"></div>
+        <div class="budgets-total-bar">
+          <span>Total de tetos definidos</span>
+          <strong class="accent tnum" id="budgetsTotalDisplay">R$ 0,00</strong>
+        </div>
+        <div class="modal-actions right-only">
+          <button type="button" class="btn-outline" id="btnCancelBudgetsModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Metas</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+  <script src="/static/js/app.js?v={{ asset_version }}"></script>
+</body>
+</html>

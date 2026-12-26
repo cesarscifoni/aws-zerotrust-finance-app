@@ -1,0 +1,38 @@
+# Segredos e variáveis locais
+.env
+*.env
+*.pem
+*.key
+docs/evidencias_raw/
+backups/
+
+# Terraform (nunca versionar tfvars ou state com chaves/segredos)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Python / Flask / Desktop Build
+__pycache__/
+*.py[cod]
+*$py.class
+web/.venv/
+web/data/
+web/dist/
+web/build/
+*.spec.bak
+
+# Escopo do repositório público (exclui protótipo Android/GCP e config local de agente)
+android/
+docs/ARCHITECTURE.md
+.agents/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+*.iml
+.idea/
+

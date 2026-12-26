@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar • Controle Financeiro</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/app_icon.ico?v={{ asset_version }}" />
+  <link rel="icon" type="image/png" href="/static/img/app_icon.png?v={{ asset_version }}" />
+  <link rel="stylesheet" href="/static/css/styles.css?v={{ asset_version }}" />
+</head>
+<body class="login-body">
+  <main class="login-card card">
+    <div class="login-brand">
+      <div class="brand-icon brand-icon-img-wrap login-icon">
+        <img src="/static/img/app_icon.png?v={{ asset_version }}" alt="Financeiro" class="brand-icon-img" />
+      </div>
+      <h1>Controle Financeiro</h1>
+      <p class="subtitle">Acesso restrito à sua rede privada</p>
+    </div>
+
+    {% if error %}
+    <div class="storage-status-box err" role="alert"><span aria-hidden="true">⚠ </span>{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="modal-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label class="field">
+        <span>Usuário</span>
+        <input type="text" name="username" class="input-field" autocomplete="username" required autofocus />
+      </label>
+      <label class="field">
+        <span>Senha</span>
+        <input type="password" name="password" class="input-field" autocomplete="current-password" required />
+      </label>
+      <button type="submit" class="btn-primary full-width">Entrar no Painel</button>
+    </form>
+
+    <div class="vault-status-pill login-pill">
+      <span class="dot-live"></span>
+      <span>Sessão criptografada • Proteção CSRF &amp; Rate Limit</span>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+services:
+  app:
+    image: controle-financeiro:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: controle-financeiro
+    restart: unless-stopped
+    # Expõe SOMENTE no loopback da EC2 — o acesso externo passa apenas pelo Tailscale Serve (HTTPS)
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - path: app.env
+        format: raw
+    environment:
+      - FINANCE_CLOUD_MODE=1
+      - FINANCE_DATA_DIR=/data
+      - BIND_HOST=0.0.0.0
+      - PORT=5000
+    volumes:
+      - /opt/app-financeiro/data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

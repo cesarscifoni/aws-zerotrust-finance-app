@@ -1,0 +1,112 @@
+#!/bin/bash
+set -euo pipefail
+
+# 0. Cria swap de 1 GB (custo zero) para garantir folga no docker build em t4g.nano (512 MB RAM)
+if [ ! -f /swapfile ]; then
+  fallocate -l 1G /swapfile || dd if=/dev/zero of=/swapfile bs=128M count=8
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+fi
+
+# 1. Atualiza pacotes base e instala Docker + utilitários (awscli já vem na AL2023, mas garantimos)
+dnf update -y
+dnf install -y docker tar gzip python3 awscli
+
+systemctl enable --now docker
+usermod -aG docker ec2-user || true
+
+# Instala Docker Compose v2 plugin compatível com a arquitetura (aarch64 / x86_64)
+ARCH="$(uname -m)"
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$${ARCH}" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# 2. Prepara diretórios do app e do banco SQLite (UID 1000 = appuser no container)
+mkdir -p /opt/app-financeiro/app /opt/app-financeiro/data /opt/app-financeiro/scripts
+chown -R 1000:1000 /opt/app-financeiro/data
+chmod 700 /opt/app-financeiro/data
+
+# 3. Busca segredos criptografados do AWS SSM Parameter Store (KMS) — ZERO segredo em texto plano no user_data!
+fetch_secret() {
+  local param_name="$1"
+  local attempt=1
+  local val=""
+  while [ "$attempt" -le 5 ]; do
+    if val="$(aws ssm get-parameter --region "${aws_region}" --name "$param_name" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null)" && [ -n "$val" ]; then
+      printf '%s' "$val"
+      return 0
+    fi
+    sleep 3
+    attempt=$((attempt + 1))
+  done
+  echo "ERRO: falha ao ler parametro SSM $param_name" >&2
+  return 1
+}
+
+set +x
+umask 077
+APP_AUTH_USER="$(fetch_secret "${ssm_prefix}/app_auth_user")"
+APP_AUTH_PASSWORD_HASH="$(fetch_secret "${ssm_prefix}/app_auth_password_hash")"
+APP_SECRET_KEY="$(fetch_secret "${ssm_prefix}/app_secret_key")"
+TAILSCALE_AUTH_KEY="$(fetch_secret "${ssm_prefix}/tailscale_auth_key")"
+
+# Grava app.env usando printf (preserva '$' literais do hash PBKDF2 sem expansão do shell)
+{
+  printf 'FINANCE_CLOUD_MODE=1\n'
+  printf 'FINANCE_DATA_DIR=/data\n'
+  printf 'S3_BACKUP_BUCKET=%s\n' "${s3_backup_bucket}"
+  printf 'APP_AUTH_USER=%s\n' "$APP_AUTH_USER"
+  printf 'APP_AUTH_PASSWORD_HASH=%s\n' "$APP_AUTH_PASSWORD_HASH"
+  printf 'APP_SECRET_KEY=%s\n' "$APP_SECRET_KEY"
+} > /opt/app-financeiro/app.env
+chmod 600 /opt/app-financeiro/app.env
+chown root:root /opt/app-financeiro/app.env
+unset APP_AUTH_USER APP_AUTH_PASSWORD_HASH APP_SECRET_KEY
+
+# 4. Instala script de backup diário para S3 (trafega 100% pelo S3 Gateway Endpoint privado!) via systemd timer (03:00 UTC)
+echo "${backup_script_b64}" | base64 -d > /opt/app-financeiro/scripts/backup_s3.py
+chmod 700 /opt/app-financeiro/scripts/backup_s3.py
+
+cat <<EOF > /etc/systemd/system/financeiro-backup.service
+[Unit]
+Description=Backup diario criptografado do Controle Financeiro para S3
+
+[Service]
+Type=oneshot
+Environment=FINANCE_DB_PATH=/opt/app-financeiro/data/financeiro.db
+Environment=S3_BACKUP_BUCKET=${s3_backup_bucket}
+ExecStart=/usr/bin/python3 /opt/app-financeiro/scripts/backup_s3.py
+EOF
+
+cat <<'EOF' > /etc/systemd/system/financeiro-backup.timer
+[Unit]
+Description=Agenda backup diario do Controle Financeiro (03:00 UTC)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now financeiro-backup.timer
+
+# 5. Instala Tailscale e conecta na sua rede privada (0 portas abertas no Security Group!)
+curl -fsSL https://pkgs.tailscale.com/stable/amazon-linux/2023/tailscale.repo -o /etc/yum.repos.d/tailscale.repo
+dnf install -y tailscale
+systemctl enable --now tailscaled
+
+tailscale up --authkey="$TAILSCALE_AUTH_KEY" --hostname="${tailscale_hostname}" --accept-dns=true
+unset TAILSCALE_AUTH_KEY
+
+# Configura HTTPS privado automático (https://<hostname>.<sua-tailnet>.ts.net -> 127.0.0.1:5000)
+# Requer MagicDNS + HTTPS Certificates ativados no Tailscale Admin Console (aba DNS).
+timeout 20 tailscale serve --bg http://127.0.0.1:5000 || true
+set -x
+
+echo "Bootstrap concluido! Pronto para receber o deploy via deploy_to_ec2.ps1."

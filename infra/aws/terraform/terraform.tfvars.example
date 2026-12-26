@@ -1,0 +1,31 @@
+# Copie este arquivo para "terraform.tfvars" (ignorado pelo .gitignore) e preencha seus valores.
+
+aws_region   = "us-east-1"
+project_name = "app-financeiro"
+
+# Modo de rede (Segurança x FinOps):
+# - true  (Enterprise — padrão): EC2 em Subnet Privada com ZERO IP público, saindo via NAT Gateway (~US$ 0,045/h).
+#         Ideal para testes curtos e evidências de portfólio (~US$ 0,14 por 3h de teste). Lembre de dar
+#         'terraform destroy' ou trocar para false ao finalizar para não cobrar ~US$ 32/mês de NAT 24/7!
+# - false (FinOps): EC2 sem NAT Gateway (US$ 0 de NAT), protegida por Security Group com 0 portas de entrada.
+use_private_nat = true
+
+# Opções de instância:
+# - "t3.micro" -> US$ 0/mês se sua conta estiver nos primeiros 12 meses do Free Tier
+# - "t4g.nano" -> ~US$ 3,07/mês On-Demand (ARM64)
+instance_type = "t4g.nano"
+
+# Gere em https://login.tailscale.com/admin/settings/keys (marque Reusable ou One-off)
+# Salvo criptografado no AWS SSM Parameter Store (KMS) — nunca fica em texto plano no user_data!
+tailscale_auth_key = "tskey-auth-COLE-SUA-CHAVE-AQUI"
+tailscale_hostname = "financeiro"
+
+# Credenciais da tela de login do app na nuvem (salvas no SSM Parameter Store com KMS).
+# Gere o hash rodando no terminal (a partir da pasta web/):
+#   .\.venv\Scripts\python.exe -m core.auth
+app_auth_user          = "admin"
+app_auth_password_hash = "pbkdf2:sha256:600000$COLE-SEU-HASH-AQUI"
+
+# Alerta grátis do AWS Budgets caso o gasto se aproxime de US$ 5 no mês
+alert_email      = "seu-email@exemplo.com"
+budget_limit_usd = 5

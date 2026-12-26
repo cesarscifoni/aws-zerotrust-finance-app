@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+data/
+tests/
+*.exe
+*.spec
+*.bat
+*.ps1
+.env
