@@ -230,7 +230,7 @@ aws-zerotrust-finance-app/
 │           ├── main.tf                        # VPC, Subnets, NAT, S3 Endpoint, EC2, SG, SSM, S3, Budgets
 │           ├── variables.tf                   # Variáveis (modo NAT vs FinOps, instância, segredos)
 │           ├── outputs.tf                     # Outputs operacionais (SSM, S3, pause/resume)
-│           ├── versions.tf                    # Provider AWS ~> 5.0 e Terraform >= 1.6
+│           ├── versions.tf                    # Provider AWS ~> 5.0 e Terraform >= 1.5.0
 │           ├── terraform.tfvars.example       # Template seguro sem segredos reais
 │           └── templates/
 │               └── user_data.sh.tftpl         # Bootstrap da EC2 (Docker, Tailscale, pull KMS, cron S3)
@@ -278,7 +278,8 @@ $env:AWS_PROFILE = "financeiro-sso"
 # 2. Provisionar a infraestrutura Zero-Trust
 cd infra\aws\terraform
 Copy-Item terraform.tfvars.example terraform.tfvars   # preencher variáveis locais
-terraform init && terraform apply
+terraform init
+terraform apply
 
 # 3. Deploy do container endurecido sem SSH (via S3 + AWS SSM)
 cd ..
